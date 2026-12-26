@@ -100,7 +100,8 @@ impl RazrMicrokernelOs {
         while let Some(irq) = self.irqs.pop() {
             match irq {
                 IrqSource::LidHallSensor(open) => {
-                    let msg = Message::new(ServiceId::Kernel, OP_LID_CHANGED, [open as u32, 0, 0, 0]);
+                    let msg =
+                        Message::new(ServiceId::Kernel, OP_LID_CHANGED, [open as u32, 0, 0, 0]);
                     let _ = self.ipc.send(ServiceId::Compositor, msg);
                 }
                 IrqSource::BasebandUart => {
@@ -143,13 +144,17 @@ impl RazrMicrokernelOs {
     fn dispatch_ipc(&mut self) {
         while let Some(msg) = self.ipc.recv(ServiceId::Compositor) {
             if msg.opcode == OP_LID_CHANGED
-                && self
-                    .caps
-                    .check(ServiceId::Compositor, CapRights::DISPLAY.union(CapRights::CLAMSHELL))
+                && self.caps.check(
+                    ServiceId::Compositor,
+                    CapRights::DISPLAY.union(CapRights::CLAMSHELL),
+                )
             {
                 let open = msg.payload[0] != 0;
-                self.clamshell
-                    .set_lid(if open { LidState::Open } else { LidState::Closed });
+                self.clamshell.set_lid(if open {
+                    LidState::Open
+                } else {
+                    LidState::Closed
+                });
                 self.display.set_lid_open(open);
                 self.display.flush_line(if open {
                     b"RAZR V3 OPEN"
@@ -161,9 +166,10 @@ impl RazrMicrokernelOs {
 
         while let Some(msg) = self.ipc.recv(ServiceId::Telephony) {
             if msg.opcode == OP_INCOMING_CALL
-                && self
-                    .caps
-                    .check(ServiceId::Telephony, CapRights::BASEBAND.union(CapRights::AUDIO))
+                && self.caps.check(
+                    ServiceId::Telephony,
+                    CapRights::BASEBAND.union(CapRights::AUDIO),
+                )
             {
                 self.telephony.in_call = true;
                 self.telephony.last_caller_id = msg.payload[0];
@@ -174,9 +180,10 @@ impl RazrMicrokernelOs {
 
         while let Some(msg) = self.ipc.recv(ServiceId::CameraMedia) {
             if msg.opcode == OP_CAPTURE_PHOTO
-                && self
-                    .caps
-                    .check(ServiceId::CameraMedia, CapRights::CAMERA.union(CapRights::FLASH))
+                && self.caps.check(
+                    ServiceId::CameraMedia,
+                    CapRights::CAMERA.union(CapRights::FLASH),
+                )
             {
                 let lid_open = self.clamshell.lid == LidState::Open;
                 self.camera.open_viewfinder(lid_open);
@@ -184,7 +191,10 @@ impl RazrMicrokernelOs {
                     self.display.ext_mirror_mode = true;
                 }
                 let size = self.camera.capture();
-                if self.fs.write_file(b"vga_shot.jpg", FileKind::PhotoVga, size) {
+                if self
+                    .fs
+                    .write_file(b"vga_shot.jpg", FileKind::PhotoVga, size)
+                {
                     self.flash.record_write();
                 }
             }

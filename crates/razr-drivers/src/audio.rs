@@ -39,7 +39,11 @@ impl AudioDriver {
             RingMode::RingAndVibrate => {
                 self.vibrating = true;
                 self.mp3_playing = use_mp3;
-                self.active_voices = if use_mp3 { 0 } else { MAX_POLYPHONY_VOICES as u8 };
+                self.active_voices = if use_mp3 {
+                    0
+                } else {
+                    MAX_POLYPHONY_VOICES as u8
+                };
             }
             RingMode::VibrateOnly => {
                 self.vibrating = true;

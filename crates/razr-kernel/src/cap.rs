@@ -63,12 +63,14 @@ impl CapabilityTable {
     pub const fn new() -> Self {
         Self {
             rights: [
-                CapRights::ALL,                                       // Kernel
-                CapRights::DISPLAY.union(CapRights::CLAMSHELL),       // Compositor
-                CapRights::BASEBAND.union(CapRights::AUDIO),          // Telephony
-                CapRights::CAMERA.union(CapRights::FLASH).union(CapRights::AUDIO), // CameraMedia
-                CapRights::BLUETOOTH.union(CapRights::PMU),           // Connectivity
-                CapRights::FLASH,                                     // Apps
+                CapRights::ALL,                                 // Kernel
+                CapRights::DISPLAY.union(CapRights::CLAMSHELL), // Compositor
+                CapRights::BASEBAND.union(CapRights::AUDIO),    // Telephony
+                CapRights::CAMERA
+                    .union(CapRights::FLASH)
+                    .union(CapRights::AUDIO), // CameraMedia
+                CapRights::BLUETOOTH.union(CapRights::PMU),     // Connectivity
+                CapRights::FLASH,                               // Apps
             ],
         }
     }
