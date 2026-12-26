@@ -1,0 +1,7 @@
+[package]
+name = "razr-kernel"
+version = "0.1.0"
+edition = "2021"
+description = "Micro-kernel core (IPC, capabilities, priority scheduler, IRQ, timer, 5.5 MB P2kFs) for Motorola RAZR V3"
+
+[dependencies]

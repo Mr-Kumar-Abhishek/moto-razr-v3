@@ -1,0 +1,8 @@
+[package]
+name = "razr-drivers"
+version = "0.1.0"
+edition = "2021"
+description = "Hardware drivers for Motorola RAZR V3 (dual LCD, blue EL keypad, VGA camera, GSM, BT 1.2, 680 mAh PMU)"
+
+[dependencies]
+razr-arch = { path = "../razr-arch" }

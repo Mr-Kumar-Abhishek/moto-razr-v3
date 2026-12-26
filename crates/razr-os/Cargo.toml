@@ -1,0 +1,19 @@
+[package]
+name = "razr-os"
+version = "0.1.0"
+edition = "2021"
+description = "Freestanding #![no_std] #![no_main] micro-kernel OS firmware for Motorola RAZR V3"
+
+[lib]
+name = "razr_os"
+path = "src/lib.rs"
+
+[[bin]]
+name = "razr-os"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+razr-arch = { path = "../razr-arch" }
+razr-drivers = { path = "../razr-drivers" }
+razr-kernel = { path = "../razr-kernel" }

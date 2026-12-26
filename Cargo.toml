@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    "crates/razr-arch",
+    "crates/razr-kernel",
+    "crates/razr-drivers",
+    "crates/razr-os",
+]
+resolver = "2"
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = false
