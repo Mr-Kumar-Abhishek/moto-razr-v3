@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motorola RAZR V3 Micro-Kernel Rust OS (moto-razr-v3)</title>
+  <meta name="description" content="Freestanding #![no_std] #![no_main] micro-kernel OS in pure Rust for the Motorola RAZR V3 — features, architecture, verification reports, and COCOMO II.2000 analysis.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>moto-razr-v3</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#architecture">Architecture</a>
+        <a href="#features">Features</a>
+        <a href="#reports">Verification</a>
+        <a href="#cocomo">COCOMO Report</a>
+        <a href="https://github.com/Mr-Kumar-Abhishek/moto-razr-v3" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" style="border-top: none;">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Freestanding #![no_std] #![no_main] · Zero Crates · Zero WASM</span>
+          <h1>Motorola RAZR V3 Micro-Kernel OS in Pure Rust</h1>
+          <p class="lead">
+            A bare-metal capability micro-kernel and hardware driver suite modeled on the iconic 2004
+            Motorola RAZR V3 clamshell — built with zero external crates, targeting both
+            <code>aarch64-unknown-none</code> and Motorola Neptune <code>armv4t-none-eabi</code>
+            within a strict 5.5 MB NOR flash budget.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/Mr-Kumar-Abhishek/moto-razr-v3" target="_blank" rel="noopener">View Repository</a>
+            <a class="btn" href="#cocomo">COCOMO II.2000 Report</a>
+            <a class="btn" href="https://www.gizmochina.com/2019/07/25/throwback-tech-thursday-moto-razr-v3-icon-revisited/" target="_blank" rel="noopener">Hardware Reference</a>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-val">9,616 B</div>
+              <div class="kpi-lbl">of 5.5 MB Flash (0.17%)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val">19 / 19</div>
+              <div class="kpi-lbl">Unit &amp; Kernel Tests</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val">0 Crates</div>
+              <div class="kpi-lbl">Pure Rust + 0 WASM</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val">2 Targets</div>
+              <div class="kpi-lbl">AArch64 &amp; ARMv4T</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="razr-shell" aria-label="Interactive Clamshell State Preview">
+          <div class="razr-header">
+            <span class="razr-title">RAZR V3 Hardware Router</span>
+            <span class="state-pill" id="clamshell-pill">Lid: Open</span>
+          </div>
+          <div class="screen-pair">
+            <div class="lcd-box active" id="lcd-main">
+              <div class="lcd-meta"><span>MAIN TFT</span><span>176×220 · 262K</span></div>
+              <div class="lcd-content" id="lcd-main-text"></div>
+            </div>
+            <div class="lcd-box inactive" id="lcd-ext">
+              <div class="lcd-meta"><span>EXT CLI</span><span>96×80 · 65K</span></div>
+              <div class="lcd-content" id="lcd-ext-text"></div>
+            </div>
+          </div>
+          <div class="keypad-bar el-on" id="keypad-bar">Blue EL Etched Keypad: ON (100% PWM)</div>
+          <div class="mode-buttons">
+            <button class="mode-btn selected" type="button" data-razr-mode="open">Lid Open</button>
+            <button class="mode-btn" type="button" data-razr-mode="closed">Lid Closed</button>
+            <button class="mode-btn" type="button" data-razr-mode="mirror">Closed-Lid Mirror</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <h2>Micro-Kernel Workspace Architecture</h2>
+        <p class="section-sub">Four decoupled <code>#![no_std]</code> crates enforce hardware isolation and least-privilege capability tokens.</p>
+        <div class="arch-grid">
+          <article class="card">
+            <h3>crates/razr-arch</h3>
+            <p>AArch64 &amp; ARMv4T Neptune <code>_start</code> boot assembly, exception vectors, volatile MMIO (<code>ReadOnly</code>, <code>WriteOnly</code>, <code>ReadWrite</code>), and freestanding C memory intrinsics.</p>
+          </article>
+          <article class="card">
+            <h3>crates/razr-kernel</h3>
+            <p>Capability-based micro-kernel with priority scheduler, bounded IPC mailboxes, IRQ ring buffer, 1 kHz timer, 256 KB SRAM budget, and 5.5 MB <code>P2kFs</code>.</p>
+          </article>
+          <article class="card">
+            <h3>crates/razr-drivers</h3>
+            <p>Hardware drivers for dual LCDs, Hall-effect clamshell &amp; blue EL backlight, VGA camera, GSM/GPRS modem, Bluetooth 1.2, audio, PMU, and NOR flash.</p>
+          </article>
+          <article class="card">
+            <h3>crates/razr-os</h3>
+            <p>Freestanding <code>#![no_main]</code> firmware image hosting isolated user-space servers: <code>Compositor</code>, <code>Telephony</code>, <code>CameraMedia</code>, <code>Connectivity</code>, and <code>Apps</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2>RAZR V3 Hardware Features &amp; Drivers</h2>
+        <p class="section-sub">Every subsystem from the 2004 Motorola RAZR V3 specification mapped to a Rust micro-kernel driver.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subsystem</th>
+                <th>Motorola RAZR V3 Specification</th>
+                <th>Micro-Kernel Driver &amp; Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Platform / CPU</strong></td>
+                <td>Motorola Neptune (ARM7TDMI-S / ARMv4T)</td>
+                <td>Freestanding <code>#![no_std]</code> <code>#![no_main]</code> boot &amp; linker scripts for <code>aarch64-unknown-none</code> and <code>armv4t-none-eabi</code></td>
+              </tr>
+              <tr>
+                <td><strong>Main Display</strong></td>
+                <td>2.2" TFT LCD, <strong>176 × 220</strong>, 262K colors</td>
+                <td><code>Rgb666</code> 18-bit packed color model + lid-aware <code>DualDisplayDriver</code></td>
+              </tr>
+              <tr>
+                <td><strong>External Display</strong></td>
+                <td>Secondary CSTN CLI, <strong>96 × 80</strong>, 65K colors</td>
+                <td><code>Rgb565</code> secondary CLI display for Caller ID, time, and closed-lid selfie mirror</td>
+              </tr>
+              <tr>
+                <td><strong>Clamshell &amp; Keypad</strong></td>
+                <td>13.9 mm anodized aluminum, etched metal keypad + <strong>blue EL backlight</strong></td>
+                <td>Hall-effect lid sensor (<code>Open</code>/<code>Closed</code>), etched keypad matrix, PWM blue EL backlight gating</td>
+              </tr>
+              <tr>
+                <td><strong>Camera</strong></td>
+                <td>Rear VGA 0.3 MP (<code>640×480</code> photo, <code>176×144</code> QCIF video), 4× digital zoom</td>
+                <td><code>VgaCameraDriver</code> with closed-lid external-screen self-portrait mirror &amp; <code>P2kFs</code> capture</td>
+              </tr>
+              <tr>
+                <td><strong>Memory &amp; Flash</strong></td>
+                <td><strong>5.5 MB</strong> internal NOR flash (1,408 × 4 KB sectors), no SD card slot</td>
+                <td>256 KB SRAM allocator + <code>P2kFs</code> enforcing the 5,767,168-byte flash ceiling</td>
+              </tr>
+              <tr>
+                <td><strong>Radio &amp; Connectivity</strong></td>
+                <td>Quad-band GSM 850/900/1800/1900, GPRS Class 10, Bluetooth 1.2, Mini-USB</td>
+                <td>Baseband UART + SIM, Bluetooth 1.2 (HSP/OBEX) gated by radio state, Mini-USB P2K/AT</td>
+              </tr>
+              <tr>
+                <td><strong>Audio &amp; Battery</strong></td>
+                <td>24-voice polyphonic + MP3 ringtones, vibration; <strong>680 mAh</strong> BA700 (280h standby / 7h talk)</td>
+                <td><code>AudioDriver</code> (24-ch + MP3 + vibration) &amp; <code>PmuDriver</code> modeling BA700 battery telemetry</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="reports">
+      <div class="container">
+        <h2>Verification, Footprint &amp; CI Reports</h2>
+        <p class="section-sub">Verified across workspace unit/integration tests, raw binary flash limits, and GitHub Actions CI.</p>
+
+        <div class="report-grid">
+          <div class="card">
+            <h3>5.5 MB NOR Flash Budget</h3>
+            <p><code>target/release/razr-os.bin</code> occupies <strong>9,616 bytes</strong> out of <strong>5,767,168 bytes</strong> (<code>0.167%</code> utilized).</p>
+            <div class="flash-bar-track" aria-label="Flash utilization 0.17 percent">
+              <div class="flash-bar-fill"></div>
+            </div>
+            <p><span class="badge-ok">PASS</span> Enforced in both <code>make size</code> and GitHub Actions bare-metal jobs.</p>
+          </div>
+          <div class="card">
+            <h3>GitHub Actions CI Matrix</h3>
+            <p>All 3 CI jobs pass on <code>main</code> (run <code>52018199767</code>):</p>
+            <p style="margin-top: 0.5rem;">
+              <span class="badge-ok">PASS</span> Unit Tests &amp; Lint (<code>rustfmt</code>, <code>clippy -D warnings</code>, 19 tests)<br>
+              <span class="badge-ok">PASS</span> Bare-Metal Firmware (<code>aarch64-unknown-none</code>)<br>
+              <span class="badge-ok">PASS</span> Motorola Neptune Firmware (<code>armv4t-none-eabi</code>)
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Crate</th>
+                <th class="num">Tests</th>
+                <th>Status</th>
+                <th>Verified Coverage Highlights</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>razr-arch</code></td>
+                <td class="num">1</td>
+                <td><span class="badge-ok">1 passed</span></td>
+                <td>Volatile MMIO read/write/modify roundtrip</td>
+              </tr>
+              <tr>
+                <td><code>razr-kernel</code></td>
+                <td class="num">7</td>
+                <td><span class="badge-ok">7 passed</span></td>
+                <td>Least-privilege capabilities, bounded FIFO IPC, IRQ ring order, 256 KB SRAM cap, 5.5 MB P2kFs limit, priority scheduler, backlight timer</td>
+              </tr>
+              <tr>
+                <td><code>razr-drivers</code></td>
+                <td class="num">8</td>
+                <td><span class="badge-ok">8 passed</span></td>
+                <td>Dual LCD specs/lid routing, blue EL backlight, VGA 4× zoom &amp; mirror, GSM/GPRS Class 10, BT 1.2 OBEX, 24-voice/MP3 audio, 680 mAh PMU, 1,408-sector NOR flash</td>
+              </tr>
+              <tr>
+                <td><code>razr-os</code></td>
+                <td class="num">3</td>
+                <td><span class="badge-ok">3 passed</span></td>
+                <td>Closed-lid camera mirror &rarr; P2kFs save; incoming call &rarr; MP3 ring &amp; BT OBEX; lid close &rarr; external CLI &amp; blue EL shutoff</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="cocomo">
+      <div class="container">
+        <h2>COCOMO II.2000 &amp; COCOMO 81 Engineering Report</h2>
+        <p class="section-sub">
+          Post-Architecture &amp; Basic COCOMO 81 cost, effort, and schedule analysis
+          (<code>85 INR = 1 USD</code>, <code>$11,257.20/PM</code>, <code>152 hrs/PM</code>).
+          <a href="https://github.com/Mr-Kumar-Abhishek/moto-razr-v3/blob/main/docs/COCOMO-2000-REPORT.md" target="_blank" rel="noopener">Read full Markdown report &rarr;</a>
+        </p>
+
+        <div class="table-wrap" style="margin-bottom: 1.3rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Component / Language</th>
+                <th class="num">Files</th>
+                <th class="num">Total Lines</th>
+                <th class="num">Blank</th>
+                <th class="num">Comments</th>
+                <th class="num">SLOC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Rust (<code>crates/*</code>)</td>
+                <td class="num">26</td>
+                <td class="num">2,084</td>
+                <td class="num">251</td>
+                <td class="num">49</td>
+                <td class="num"><strong>1,784</strong></td>
+              </tr>
+              <tr>
+                <td>Linker, Manifests, Makefile &amp; CI</td>
+                <td class="num">9</td>
+                <td class="num">290</td>
+                <td class="num">38</td>
+                <td class="num">0</td>
+                <td class="num"><strong>252</strong></td>
+              </tr>
+              <tr>
+                <td>Markdown Docs (<code>README.md</code>)</td>
+                <td class="num">1</td>
+                <td class="num">41</td>
+                <td class="num">10</td>
+                <td class="num">0</td>
+                <td class="num"><strong>31</strong></td>
+              </tr>
+              <tr>
+                <td>Other Config (<code>.gitignore</code>, <code>LICENSE</code>)</td>
+                <td class="num">2</td>
+                <td class="num">22</td>
+                <td class="num">4</td>
+                <td class="num">0</td>
+                <td class="num"><strong>18</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Code, Configs &amp; Build Subtotal</strong></td>
+                <td class="num"><strong>35</strong></td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num"><strong>2,036</strong></td>
+              </tr>
+              <tr>
+                <td><strong>All Tracked Text Total</strong></td>
+                <td class="num"><strong>38</strong></td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num"><strong>2,085</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="COCOMO SLOC Scope">
+          <button class="tab-btn active" type="button" data-cocomo-tab="code">Code &amp; Configs (K = 2.036)</button>
+          <button class="tab-btn" type="button" data-cocomo-tab="all">All Tracked Text (K = 2.085)</button>
+        </div>
+
+        <div class="table-wrap" id="cocomo-panel-code">
+          <table>
+            <thead>
+              <tr>
+                <th>Model (K = 2.036)</th>
+                <th class="num">Effort (PM)</th>
+                <th class="num">Hours (@152h)</th>
+                <th class="num">Schedule (mo)</th>
+                <th class="num">Team (P)</th>
+                <th class="num">Est. Cost (USD)</th>
+                <th class="num">Est. Cost (INR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Basic COCOMO 81 — Organic</td>
+                <td class="num">5.06</td>
+                <td class="num">769.6</td>
+                <td class="num">4.63</td>
+                <td class="num">1.09</td>
+                <td class="num"><strong>$56,998</strong></td>
+                <td class="num"><strong>48,44,815</strong></td>
+              </tr>
+              <tr>
+                <td>Basic COCOMO 81 — Semi-Detached</td>
+                <td class="num">6.65</td>
+                <td class="num">1,011.1</td>
+                <td class="num">4.85</td>
+                <td class="num">1.37</td>
+                <td class="num"><strong>$74,883</strong></td>
+                <td class="num"><strong>63,65,048</strong></td>
+              </tr>
+              <tr>
+                <td>COCOMO II.2000 — Nominal</td>
+                <td class="num">6.43</td>
+                <td class="num">976.7</td>
+                <td class="num">6.63</td>
+                <td class="num">0.97</td>
+                <td class="num"><strong>$72,334</strong></td>
+                <td class="num"><strong>61,48,364</strong></td>
+              </tr>
+              <tr>
+                <td>COCOMO II.2000 — Classical Calibrated</td>
+                <td class="num">2.83</td>
+                <td class="num">430.0</td>
+                <td class="num">5.03</td>
+                <td class="num">0.56</td>
+                <td class="num"><strong>$31,847</strong></td>
+                <td class="num"><strong>27,06,986</strong></td>
+              </tr>
+              <tr>
+                <td>COCOMO II.2000 — AI-Tools Calibrated</td>
+                <td class="num">1.20</td>
+                <td class="num">182.1</td>
+                <td class="num">3.87</td>
+                <td class="num">0.31</td>
+                <td class="num"><strong>$13,483</strong></td>
+                <td class="num"><strong>11,46,055</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap hidden" id="cocomo-panel-all">
+          <table>
+            <thead>
+              <tr>
+                <th>Model (K = 2.085)</th>
+                <th class="num">Effort (PM)</th>
+                <th class="num">Hours (@152h)</th>
+                <th class="num">Schedule (mo)</th>
+                <th class="num">Team (P)</th>
+                <th class="num">Est. Cost (USD)</th>
+                <th class="num">Est. Cost (INR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Basic COCOMO 81 — Organic</td>
+                <td class="num">5.19</td>
+                <td class="num">789.1</td>
+                <td class="num">4.67</td>
+                <td class="num">1.11</td>
+                <td class="num"><strong>$58,439</strong></td>
+                <td class="num"><strong>49,67,317</strong></td>
+              </tr>
+              <tr>
+                <td>Basic COCOMO 81 — Semi-Detached</td>
+                <td class="num">6.83</td>
+                <td class="num">1,038.4</td>
+                <td class="num">4.90</td>
+                <td class="num">1.39</td>
+                <td class="num"><strong>$76,904</strong></td>
+                <td class="num"><strong>65,36,862</strong></td>
+              </tr>
+              <tr>
+                <td>COCOMO II.2000 — Nominal</td>
+                <td class="num">6.60</td>
+                <td class="num">1,002.6</td>
+                <td class="num">6.69</td>
+                <td class="num">0.99</td>
+                <td class="num"><strong>$74,250</strong></td>
+                <td class="num"><strong>63,11,282</strong></td>
+              </tr>
+              <tr>
+                <td>COCOMO II.2000 — Classical Calibrated</td>
+                <td class="num">2.90</td>
+                <td class="num">440.6</td>
+                <td class="num">5.07</td>
+                <td class="num">0.57</td>
+                <td class="num"><strong>$32,633</strong></td>
+                <td class="num"><strong>27,73,823</strong></td>
+              </tr>
+              <tr>
+                <td>COCOMO II.2000 — AI-Tools Calibrated</td>
+                <td class="num">1.23</td>
+                <td class="num">186.3</td>
+                <td class="num">3.89</td>
+                <td class="num">0.31</td>
+                <td class="num"><strong>$13,795</strong></td>
+                <td class="num"><strong>11,72,582</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="eq-grid">
+          <div class="card">
+            <h3>Nominal</h3>
+            <p><code>&Sigma;SF = 18.97</code>, <code>E_exp = 1.0997</code>, <code>F = 0.31794</code>, <code>EAF = 1.000000</code></p>
+          </div>
+          <div class="card">
+            <h3>Classical Calibrated</h3>
+            <p><code>&Sigma;SF = 11.56</code>, <code>E_exp = 1.0256</code>, <code>F = 0.30312</code>, <code>EAF = 0.464095</code></p>
+          </div>
+          <div class="card">
+            <h3>AI-Tools Calibrated</h3>
+            <p><code>&Sigma;SF = 5.22</code>, <code>E_exp = 0.9622</code>, <code>F = 0.29044</code>, <code>EAF = 0.205543</code> (<code>TOOL = Very High</code>)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="cmd-box">make test &amp;&amp; make size &amp;&amp; readelf -h -l -S target/release/razr-os</div>
+      <p>
+        Repository: <a href="https://github.com/Mr-Kumar-Abhishek/moto-razr-v3" target="_blank" rel="noopener">Mr-Kumar-Abhishek/moto-razr-v3</a>
+        &middot;
+        CI: <a href="https://github.com/Mr-Kumar-Abhishek/moto-razr-v3/actions" target="_blank" rel="noopener">GitHub Actions</a>
+        &middot;
+        Report: <a href="https://github.com/Mr-Kumar-Abhishek/moto-razr-v3/blob/main/docs/COCOMO-2000-REPORT.md" target="_blank" rel="noopener">COCOMO-2000-REPORT.md</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
