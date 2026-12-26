@@ -16,6 +16,10 @@ impl<T: Copy> ReadOnly<T> {
         }
     }
 
+    /// Perform a volatile read from the MMIO register.
+    ///
+    /// # Safety
+    /// The register address must be valid, aligned for `T`, and safe to read.
     #[inline(always)]
     pub unsafe fn read(&self) -> T {
         unsafe { read_volatile(self.addr as *const T) }
@@ -37,6 +41,10 @@ impl<T: Copy> WriteOnly<T> {
         }
     }
 
+    /// Perform a volatile write to the MMIO register.
+    ///
+    /// # Safety
+    /// The register address must be valid, aligned for `T`, and safe to write.
     #[inline(always)]
     pub unsafe fn write(&self, val: T) {
         unsafe { write_volatile(self.addr as *mut T, val) }
@@ -58,16 +66,28 @@ impl<T: Copy> ReadWrite<T> {
         }
     }
 
+    /// Perform a volatile read from the MMIO register.
+    ///
+    /// # Safety
+    /// The register address must be valid, aligned for `T`, and safe to read.
     #[inline(always)]
     pub unsafe fn read(&self) -> T {
         unsafe { read_volatile(self.addr as *const T) }
     }
 
+    /// Perform a volatile write to the MMIO register.
+    ///
+    /// # Safety
+    /// The register address must be valid, aligned for `T`, and safe to write.
     #[inline(always)]
     pub unsafe fn write(&self, val: T) {
         unsafe { write_volatile(self.addr as *mut T, val) }
     }
 
+    /// Perform a volatile read-modify-write on the MMIO register.
+    ///
+    /// # Safety
+    /// The register address must be valid, aligned for `T`, and safe to read and write.
     #[inline(always)]
     pub unsafe fn modify<F>(&self, f: F)
     where
